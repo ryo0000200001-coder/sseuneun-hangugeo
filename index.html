@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>쓰는 한국어 — 使う韓国語</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#d9668f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="쓰는 한국어">
 <style>
   :root{
     --bg:#fbf8f6; --card:#fff; --ink:#2b2730; --sub:#6f6878; --line:#e9e2e6;
@@ -76,6 +81,9 @@
     <button data-t="lyrics">歌詞スタディ</button>
     <button data-t="memo">出会いメモ</button>
     <button data-t="lab">作文ラボ</button>
+    <button data-t="diary">一言日記</button>
+    <button data-t="pron">発音</button>
+    <button data-t="chart">文字表</button>
     <button data-t="kanji">漢字語</button>
     <button data-t="typing">タイピング</button>
     <button data-t="data">データ</button>
@@ -140,8 +148,11 @@
         <label class="muted">間 <select id="gap" style="width:auto"><option value="1">短</option><option value="1.6" selected>中</option><option value="2.4">長</option></select></label>
         <label class="muted"><input type="checkbox" id="hideText" style="width:auto"> 文字を隠す（聞き取り）</label>
         <label class="muted"><input type="checkbox" id="hideTr" style="width:auto"> 訳を隠す</label>
+        <label class="muted"><input type="checkbox" id="cloze" style="width:auto"> 穴埋めクイズ</label>
+        <button class="b s" id="clozeReveal" style="display:none">答えを見る</button>
+        <span class="muted" id="clozeScore"></span>
       </div>
-      <p class="muted">単語をタップ → 出会いメモへ。下線の単語はすでにメモ済み（タップで +1 出会い）。各行の訳欄に自分の訳を書いておけます。</p>
+      <p class="muted">単語をタップ → 出会いメモへ。下線の単語はすでにメモ済み（タップで +1 出会い）。各行の訳欄に自分の訳を書いておけます。「解説」で、その行を分解して説明してもらうプロンプトをコピー。</p>
       <div id="lines"></div>
     </div>
   </div>
@@ -158,6 +169,11 @@
       <input class="grow" id="mSrc" placeholder="どこで出会った？（例: HelloTalk / DM）">
       <button class="b p" id="mAdd">メモ</button>
     </div>
+  </div>
+  <div class="card">
+    <h3>偶然の再会</h3>
+    <p class="muted">しばらく会っていない表現と、もう一度出会う。覚えてなくても大丈夫。会うこと自体に意味がある。</p>
+    <div id="reBox"></div>
   </div>
   <div class="card">
     <div class="row" style="margin-bottom:8px">
@@ -201,6 +217,63 @@
   <div class="card">
     <h3>添削ログ</h3>
     <div id="cLog"></div>
+  </div>
+</section>
+
+<!-- DIARY -->
+<section id="diary">
+  <div class="card">
+    <h2>一言日記</h2>
+    <p class="muted">「大学着いた！」「そろそろ寝るね」くらいの一言でOK。友達に送るつもりで書いて、AIに自然さを見てもらう。</p>
+    <div class="row" style="margin-bottom:8px"><span class="chip" id="dTopic"></span><button class="b s" id="dTopicNext">別のお題</button></div>
+    <textarea class="ko" id="dText" placeholder="오늘은…"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="b" id="dTextSpeak">▶ 読み上げ</button>
+      <button class="b p" id="dCopy">自然さチェックのプロンプトをコピー</button>
+    </div>
+    <label class="muted" style="display:block;margin-top:10px">直してもらった文（任意）</label>
+    <textarea class="ko" id="dFixed" style="min-height:60px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="b" id="dSave">保存</button><span class="muted" id="dCount"></span></div>
+  </div>
+  <div class="card"><h3>これまでの日記</h3><div id="dList"></div></div>
+</section>
+
+<!-- PRON -->
+<section id="pron">
+  <div class="card">
+    <h2>聞き分けトレーニング</h2>
+    <p class="muted">▶ で流れた音はどれ？ ㄷ/ㄸ/ㅌ のような区別は、知識ではなく繰り返しで「ある日突然聞こえる」ようになります。※合成音声なので、最終的にはネイティブに直してもらうのが一番。</p>
+    <div class="row" style="margin-bottom:10px">
+      <select id="pSet" style="width:auto"></select>
+      <button class="b p" id="pPlay">▶ 音を聞く</button>
+      <button class="b" id="pSlow">▶ ゆっくり</button>
+    </div>
+    <div class="row" id="pOpts" style="justify-content:center;gap:12px;margin:16px 0"></div>
+    <p id="pRes" style="text-align:center;min-height:24px"></p>
+    <p class="muted" style="text-align:center" id="pScore"></p>
+  </div>
+  <div class="card">
+    <h3>聞き比べ</h3>
+    <p class="muted">タップで順に再生。違いを感じたら、自分でも真似して言ってみる。</p>
+    <div id="pCompare"></div>
+  </div>
+</section>
+
+<!-- CHART -->
+<section id="chart">
+  <div class="card">
+    <h2>文字表</h2>
+    <p class="muted">文字が完璧じゃなくても先に進んでOK。わからない文字に出会ったらここに戻ってタップ。</p>
+    <h3>子音 × 母音</h3>
+    <div style="overflow-x:auto"><table class="ko" id="chTable" style="text-align:center"></table></div>
+  </div>
+  <div class="card">
+    <h3>複合母音</h3>
+    <div class="row ko" id="chDouble"></div>
+  </div>
+  <div class="card">
+    <h3>パッチム（終声）は7つの音に集約される</h3>
+    <table id="chBatchim"></table>
   </div>
 </section>
 
@@ -283,7 +356,7 @@ const defaultSongs = [
   ['Talk & Talk'],['DM'],['Stay This Way'],['#menow'],['Supersonic'],['Like You Better'],['To Heart']
 ].map((t,i)=>({id:'s'+i, artist:'fromis_9', title:t[0], lyrics:'', tr:{}}));
 const state = Object.assign({
-  songs: defaultSongs, words: [], log: [], kanji:{got:0,miss:0,seen:[]}, typing:{best:0,history:[]}, days:{}
+  songs: defaultSongs, words: [], log: [], kanji:{got:0,miss:0,seen:[]}, typing:{best:0,history:[]}, days:{}, diary:[], pron:{}
 }, JSON.parse(localStorage.getItem(KEY)||'{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 const today = () => new Date().toISOString().slice(0,10);
@@ -337,12 +410,14 @@ render.home = ()=>{
   const usable=state.words.filter(w=>w.stage>=3).length;
   const t=state.days[today()]||{};
   $('#stats').innerHTML = [
-    ['連続日数', streak+'日'],['メモした表現', state.words.length],['使える表現', usable],['添削した文', state.log.length],['最高タイピング', state.typing.best+'打/分']
+    ['連続日数', streak+'日'],['メモした表現', state.words.length],['使える表現', usable],['添削した文', state.log.length],['日記', state.diary.length+'日'],['最高タイピング', state.typing.best+'打/分']
   ].map(([k,v])=>`<div class="card"><div class="muted">${k}</div><div class="stat">${v}</div></div>`).join('');
   const m=[
     ['今日言いたいことを1文、自分で作って添削してもらう', t.log||0, 1, 'lab'],
     ['fromis_9 の曲から新しい表現を3つ拾う', t.new||0, 3, 'lyrics'],
     ['メモの表現に「また出会う」×5', t.enc||0, 5, 'memo'],
+    ['一言日記を書く', t.diary||0, 1, 'diary'],
+    ['聞き分けを10問', t.pron||0, 10, 'pron'],
     ['漢字語を10問', t.kanji||0, 10, 'kanji'],
   ];
   $('#mission').innerHTML = m.map(([txt,n,goal,tab])=>`<div class="row" style="padding:6px 0"><span>${n>=goal?'✅':'⬜️'}</span><span class="grow">${txt}</span><span class="muted">${Math.min(n,goal)}/${goal}</span><button class="b s" onclick="document.querySelector('#nav [data-t=${tab}]').click()">開く</button></div>`).join('')
@@ -362,12 +437,17 @@ render.lyrics = ()=>{
   $('#lyricsEdit').style.display='none'; $('#lyricsView').style.display='block';
   const lines = s.lyrics.split('\n').map(l=>l.trim()).filter(l=>l && hasHangul(l));
   $('#lines').classList.toggle('hide', $('#hideText').checked);
+  const cz=$('#cloze').checked; $('#clozeReveal').style.display=cz?'':'none'; $('#clozeScore').textContent='';
   $('#lines').innerHTML = lines.map((l,i)=>{
-    const ws = l.split(/(\s+)/).map(tok=>{
+    const toks=l.split(/(\s+)/);
+    const cand=toks.map((t,j)=>hasHangul(clean(t))?j:-1).filter(j=>j>=0);
+    const hole = cz && cand.length ? cand[Math.floor(Math.random()*cand.length)] : -1;
+    const ws = toks.map((tok,j)=>{
       const c=clean(tok); if(!c||!hasHangul(c)) return esc(tok);
+      if(j===hole) return `<input class="cz ko" data-ans="${esc(c)}" style="width:${c.length*1.3+1}em;display:inline-block;padding:2px 6px" autocomplete="off">`;
       return `<span class="w ${findWord(c)?'known':''}" data-w="${esc(c)}">${esc(tok)}</span>`;
     }).join('');
-    return `<div class="line" data-i="${i}"><div class="row"><button class="b s" data-play="${i}">▶</button><span class="ko grow">${ws}</span></div>
+    return `<div class="line" data-i="${i}"><div class="row"><button class="b s" data-play="${i}">▶</button><span class="ko grow">${ws}</span><button class="b s" data-explain="${i}">解説</button></div>
       <input class="tr" data-tr="${i}" placeholder="自分の訳" value="${esc(s.tr[l]||'')}" style="${$('#hideTr').checked?'display:none':''}"></div>`;
   }).join('');
   $('#lines')._lines = lines;
@@ -378,10 +458,21 @@ $('#addSong').onclick=()=>{ const t=$('#newTitle').value.trim(); if(!t) return;
 $('#editLyrics').onclick=()=>{ const s=state.songs.find(x=>x.id===curSong); $('#lyricsInput').value=s.lyrics; $('#lyricsEdit').style.display='block'; $('#lyricsView').style.display='none'; };
 $('#saveLyrics').onclick=()=>{ const s=state.songs.find(x=>x.id===curSong); s.lyrics=$('#lyricsInput').value; save(); render.lyrics(); };
 $('#delSong').onclick=()=>{ if(!confirm('この曲を削除しますか？（歌詞と訳も消えます）')) return; state.songs=state.songs.filter(x=>x.id!==curSong); curSong=null; save(); render.lyrics(); };
-$('#hideText').onchange=render.lyrics; $('#hideTr').onchange=render.lyrics;
-$('#lines').addEventListener('click', e=>{
+$('#hideText').onchange=render.lyrics; $('#hideTr').onchange=render.lyrics; $('#cloze').onchange=render.lyrics;
+function clozeScore(){ const all=[...document.querySelectorAll('.cz')]; const ok=all.filter(x=>x.dataset.ok).length; $('#clozeScore').textContent=all.length?`${ok} / ${all.length}`:''; }
+$('#lines').addEventListener('input', e=>{ const z=e.target.closest('.cz'); if(!z) return;
+  const ok = clean(z.value)===z.dataset.ans;
+  z.style.borderColor = ok ? 'var(--ok)' : ''; z.style.color = ok ? 'var(--ok)' : '';
+  if(ok && !z.dataset.ok){ z.dataset.ok=1; touchDay('cloze'); } clozeScore(); });
+$('#clozeReveal').onclick=()=>document.querySelectorAll('.cz').forEach(z=>{ if(!z.dataset.ok){ z.value=z.dataset.ans; z.style.color='var(--warn)'; } });
+$('#lines').addEventListener('click', async e=>{
   const p=e.target.closest('[data-play]'); const lines=$('#lines')._lines;
   if(p){ stopShadow(); speak(lines[+p.dataset.play], +$('#rate').value); return; }
+  const x=e.target.closest('[data-explain]');
+  if(x){ const s=state.songs.find(y=>y.id===curSong); const i=+x.dataset.explain;
+    const ctx=[lines[i-1],lines[i],lines[i+1]].filter(Boolean).join('\n');
+    await navigator.clipboard.writeText(`私は韓国語を勉強している日本人です。${s.artist}の「${s.title}」の歌詞の一行を理解したいです。\n\n対象の行: ${lines[i]}\n前後の行:\n${ctx}\n\n1. 単語ごとに分解して、辞書形と意味を表にしてください\n2. 使われている文法（語尾・活用）を日本語で説明してください\n3. 直訳と、自然な日本語訳を両方ください\n4. 日常会話でも使える表現があれば、例文を1つください`);
+    toast('解説プロンプトをコピーしました'); return; }
   const w=e.target.closest('.w'); if(w) openWord(w.dataset.w, `${state.songs.find(x=>x.id===curSong).title}`);
 });
 $('#lines').addEventListener('change', e=>{ const t=e.target.closest('[data-tr]'); if(!t) return;
@@ -419,6 +510,7 @@ $('#dOk').onclick=()=>{ const w=addWord($('#dWord').textContent, $('#dMean').val
 
 // ---------- MEMO ----------
 render.memo = ()=>{
+  renderReunion();
   const q=$('#mSearch').value.trim(), f=$('#mFilter').value, so=$('#mSort').value;
   let ws=state.words.filter(w=>(f==='all'||w.stage==+f) && (!q || [w.word,w.form,w.mean,...w.srcs].join(' ').includes(q)));
   ws.sort(so==='enc'?(a,b)=>b.enc-a.enc : so==='old'?(a,b)=>a.last-b.last : (a,b)=>b.added-a.added);
@@ -430,6 +522,30 @@ render.memo = ()=>{
     <td class="muted">${esc(w.srcs.join(', '))}</td>
     <td><button class="b s" data-a="del">×</button></td></tr>`).join('') || `<tr><td colspan="6" class="muted">まだありません。歌詞の単語をタップするか、上から追加。</td></tr>`;
 };
+let reCur=null, reShow=false;
+function pickReunion(){
+  const ws=state.words.filter(w=>w!==reCur); if(!ws.length) return state.words[0]||null;
+  const now=Date.now(); const sc=w=>(now-w.last)/864e5*(4-w.stage)+Math.random();
+  return ws.sort((a,b)=>sc(b)-sc(a))[Math.floor(Math.random()*Math.min(5,ws.length))];
+}
+function renderReunion(){
+  if(!state.words.length){ $('#reBox').innerHTML='<p class="muted">メモが溜まるとここに出てきます。</p>'; return; }
+  if(!reCur || !state.words.includes(reCur)) reCur=pickReunion();
+  const w=reCur, days=Math.floor((Date.now()-w.last)/864e5);
+  $('#reBox').innerHTML=`<div class="big ko" style="padding:8px 0">${esc(w.word)}</div>
+    <p style="text-align:center;min-height:24px">${reShow?`${esc(w.mean||'（意味未入力）')}${w.form?` <span class="muted">/ ${esc(w.form)}</span>`:''}`:`<span class="muted">${days}日ぶり · ${STAGES[w.stage]} · ${esc(w.srcs[0]||'')}</span>`}</p>
+    <div class="row" style="justify-content:center">
+      <button class="b" data-re="speak">▶</button>
+      ${reShow?`<button class="b p" data-re="up">浮かんだ</button><button class="b" data-re="again">まだ</button>`:`<button class="b p" data-re="show">意味を見る</button>`}
+      <button class="b" data-re="skip">次</button></div>`;
+}
+$('#reBox').addEventListener('click',e=>{ const a=e.target.dataset.re; if(!a) return; const w=reCur;
+  if(a==='speak') return speak(w.word);
+  if(a==='show'){ reShow=true; return renderReunion(); }
+  if(a==='up'){ addEncounter(w,'再会'); if(w.stage<2) w.stage=2; save(); }
+  if(a==='again'){ addEncounter(w,'再会'); }
+  reShow=false; reCur=pickReunion(); renderReunion(); if(a!=='skip') render.memo();
+});
 $('#mAdd').onclick=()=>{ const w=$('#mWord').value.trim(); if(!w) return; addWord(w,$('#mMean').value.trim(),$('#mSrc').value.trim()); $('#mWord').value=$('#mMean').value=''; render.memo(); $('#mWord').focus(); };
 $('#mWord').onkeydown=e=>{ if(e.key==='Enter' && !e.isComposing) $('#mAdd').click(); };
 ['#mSearch','#mFilter','#mSort'].forEach(s=>$(s).addEventListener('input',render.memo));
@@ -488,6 +604,84 @@ render.lab = ()=>{
     ${l.note?`<div class="muted">💡 ${esc(l.note)}</div>`:''}</div>`).join('') || '<p class="muted">まだ記録がありません。</p>';
 };
 $('#cLog').addEventListener('click',e=>{ const b=e.target.closest('[data-sp]'); if(b) speak(b.dataset.sp); });
+
+// ---------- DIARY ----------
+const TOPICS=['今日いちばん良かったこと','今なにしてる？','今日食べたもの','今ハマってる曲','明日の予定','今日の天気と気分','最近見た動画','週末にしたいこと','今日ちょっと疲れたこと','fromis_9 の好きなところ','今いる場所','寝る前のひとこと'];
+function nextTopic(){ $('#dTopic').textContent='お題: '+TOPICS[Math.floor(Math.random()*TOPICS.length)]; }
+render.diary=()=>{
+  if(!$('#dTopic').textContent) nextTopic();
+  const d=state.diary.find(x=>x.date===today());
+  if(d && !$('#dText').value){ $('#dText').value=d.text; $('#dFixed').value=d.fixed||''; }
+  $('#dCount').textContent=`${state.diary.length}日分`;
+  $('#dList').innerHTML=state.diary.map(x=>`<div class="line"><div class="muted">${x.date}</div><div class="ko">✏️ ${esc(x.text)}</div>${x.fixed?`<div class="ko" style="color:var(--ok)">✅ ${esc(x.fixed)} <button class="b s" data-sp="${esc(x.fixed)}">▶</button></div>`:''}</div>`).join('')||'<p class="muted">まだありません。</p>';
+};
+$('#dTopicNext').onclick=nextTopic;
+$('#dTextSpeak').onclick=()=>speak($('#dText').value);
+$('#dCopy').onclick=async()=>{ const t=$('#dText').value.trim(); if(!t){toast('まず一言書こう');return;}
+  await navigator.clipboard.writeText(`私は韓国語を勉強している日本人です。同い年の韓国人の友達にカトクで送るつもりで、次の一言日記を書きました。翻訳ではなく添削をお願いします。\n\n${t}\n\n1. 間違いがあれば直した文\n2. 友達に送るならもっと自然な言い方（반말）\n3. 直した理由を日本語で短く\n4. この内容でネイティブがよく使う表現を1つ`);
+  toast('コピーしました。AIに貼り付けてね'); };
+$('#dSave').onclick=()=>{ const t=$('#dText').value.trim(); if(!t) return;
+  let d=state.diary.find(x=>x.date===today()); const isNew=!d;
+  if(!d){ d={date:today()}; state.diary.unshift(d); }
+  d.text=t; d.fixed=$('#dFixed').value.trim(); if(isNew) touchDay('diary'); save(); render.diary(); toast('保存しました'); };
+$('#dList').addEventListener('click',e=>{ const b=e.target.closest('[data-sp]'); if(b) speak(b.dataset.sp); });
+
+// ---------- PRON ----------
+const PSETS=[
+  {name:'ㄷ / ㄸ / ㅌ', items:[['달','月'],['딸','娘'],['탈','仮面']]},
+  {name:'ㄱ / ㄲ / ㅋ', items:[['개','犬'],['깨','ゴマ'],['캐','掘る']]},
+  {name:'ㅂ / ㅃ / ㅍ', items:[['불','火'],['뿔','角'],['풀','草']]},
+  {name:'ㅈ / ㅉ / ㅊ', items:[['자다','寝る'],['짜다','しょっぱい'],['차다','冷たい']]},
+  {name:'ㅅ / ㅆ', items:[['사다','買う'],['싸다','安い']]},
+  {name:'어 / 오', items:[['거기','そこ'],['고기','肉']]},
+  {name:'으 / 우', items:[['그림','絵'],['구름','雲']]},
+  {name:'パッチム ㄴ / ㅇ', items:[['반','半分'],['방','部屋']]},
+  {name:'パッチム ㄴ / ㅁ', items:[['산','山'],['삼','三']]},
+  {name:'ミックス（全部）', items:null},
+];
+let pAns=null, pSetIdx=0, pDone=false;
+$('#pSet').innerHTML=PSETS.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
+function pItems(){ const s=PSETS[pSetIdx]; if(s.items) return s.items; const r=PSETS.filter(x=>x.items); return r[Math.floor(Math.random()*r.length)].items; }
+let pCurItems=[];
+function pNew(){
+  pCurItems=pItems(); pAns=pCurItems[Math.floor(Math.random()*pCurItems.length)]; pDone=false; $('#pRes').textContent='';
+  $('#pOpts').innerHTML=pCurItems.map(([k,j])=>`<button class="b ko" data-p="${k}" style="font-size:24px;padding:12px 20px">${k}<br><span class="muted" style="font-size:12px">${j}</span></button>`).join('');
+}
+render.pron=()=>{
+  if(!pAns) pNew();
+  const st=state.pron[PSETS[pSetIdx].name]||{ok:0,n:0};
+  $('#pScore').textContent=st.n?`このセットの正答率 ${Math.round(st.ok/st.n*100)}%（${st.n}問）`:'';
+  $('#pCompare').innerHTML=PSETS.filter(s=>s.items).map(s=>`<div class="row" style="padding:4px 0"><span class="muted" style="width:130px">${s.name}</span>${s.items.map(([k,j])=>`<button class="b s ko" data-cmp="${k}">${k} <span class="muted">${j}</span></button>`).join('')}<button class="b s" data-cmpall="${s.items.map(x=>x[0]).join(',')}">▶ 順に</button></div>`).join('');
+};
+$('#pSet').onchange=e=>{ pSetIdx=+e.target.value; pNew(); render.pron(); };
+$('#pPlay').onclick=()=>speak(pAns[0],0.9); $('#pSlow').onclick=()=>speak(pAns[0],0.5);
+$('#pOpts').addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(!b||pDone) return; pDone=true;
+  const ok=b.dataset.p===pAns[0]; const key=PSETS[pSetIdx].name; const st=state.pron[key]=state.pron[key]||{ok:0,n:0};
+  st.n++; if(ok) st.ok++; touchDay('pron'); save();
+  $('#pRes').innerHTML= ok?'<span style="color:var(--ok)">○ 正解！</span>':`<span style="color:var(--warn)">× 正解は <b class="ko">${pAns[0]}</b></span>（もう一度聞いてみよう）`;
+  render.pron(); setTimeout(()=>{ pNew(); speak(pAns[0],0.9); }, ok?900:2200);
+});
+$('#pCompare').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-cmp]'); if(c) return speak(c.dataset.cmp,0.8);
+  const a=e.target.closest('[data-cmpall]'); if(a){ for(const k of a.dataset.cmpall.split(',')){ await speak(k,0.8); await new Promise(r=>setTimeout(r,400)); } }
+});
+
+// ---------- CHART ----------
+const CONS=[['ㄱ','g/k'],['ㄴ','n'],['ㄷ','d/t'],['ㄹ','r/l'],['ㅁ','m'],['ㅂ','b/p'],['ㅅ','s'],['ㅇ','無音'],['ㅈ','j'],['ㅊ','ch'],['ㅋ','k'],['ㅌ','t'],['ㅍ','p'],['ㅎ','h'],['ㄲ','kk'],['ㄸ','tt'],['ㅃ','pp'],['ㅆ','ss'],['ㅉ','jj']];
+const VOW=['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ','ㅐ','ㅔ'];
+const VIDX={'ㅏ':0,'ㅐ':1,'ㅑ':2,'ㅒ':3,'ㅓ':4,'ㅔ':5,'ㅕ':6,'ㅖ':7,'ㅗ':8,'ㅘ':9,'ㅙ':10,'ㅚ':11,'ㅛ':12,'ㅜ':13,'ㅝ':14,'ㅞ':15,'ㅟ':16,'ㅠ':17,'ㅡ':18,'ㅢ':19,'ㅣ':20};
+const syl=(c,v,j=0)=>String.fromCharCode(0xAC00+(CHO.indexOf(c)*21+VIDX[v])*28+j);
+let chartBuilt=false;
+render.chart=()=>{
+  if(chartBuilt) return; chartBuilt=true;
+  $('#chTable').innerHTML=`<tr><th></th>${VOW.map(v=>`<th class="ko" style="text-align:center;font-size:15px">${v}</th>`).join('')}</tr>`+
+    CONS.map(([c,r])=>`<tr><th class="ko" style="font-size:15px">${c} <span class="muted" style="font-size:11px">${r}</span></th>${VOW.map(v=>`<td><button class="b s ko" data-s="${syl(c,v)}" style="font-size:16px;min-width:38px">${syl(c,v)}</button></td>`).join('')}</tr>`).join('');
+  const dbl=[['ㅘ','wa','와'],['ㅙ','wae','왜'],['ㅚ','oe','외'],['ㅝ','wo','워'],['ㅞ','we','웨'],['ㅟ','wi','위'],['ㅢ','ui','의'],['ㅒ','yae','얘'],['ㅖ','ye','예']];
+  $('#chDouble').innerHTML=dbl.map(([v,r,s])=>`<button class="b ko" data-s="${s}" style="font-size:18px">${s} <span class="muted" style="font-size:12px">${v} ${r}</span></button>`).join('');
+  const bat=[['ㄱ [k]','ㄱ ㄲ ㅋ','박 · 밖 · 부엌'],['ㄴ [n]','ㄴ','안 · 눈'],['ㄷ [t]','ㄷ ㅌ ㅅ ㅆ ㅈ ㅊ ㅎ','맛 · 낮 · 꽃 · 있다'],['ㄹ [l]','ㄹ','말 · 물'],['ㅁ [m]','ㅁ','몸 · 봄'],['ㅂ [p]','ㅂ ㅍ','밥 · 앞'],['ㅇ [ng]','ㅇ','방 · 강']];
+  $('#chBatchim').innerHTML='<tr><th>音</th><th>この音になるパッチム</th><th>例（タップで再生）</th></tr>'+bat.map(([s,l,ex])=>`<tr><td class="ko"><b>${s}</b></td><td class="ko">${l}</td><td class="ko">${ex.split(' · ').map(w=>`<button class="b s ko" data-s="${w}">${w}</button>`).join(' ')}</td></tr>`).join('');
+};
+document.querySelector('#chart').addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if(b) speak(b.dataset.s,0.8); });
 
 // ---------- KANJI ----------
 const KANJI = [
@@ -552,6 +746,7 @@ $('#exp').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createOb
 $('#imp').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const d=JSON.parse(await f.text()); if(!confirm('今のデータを上書きしますか？')) return; Object.assign(state,d); save(); toast('読み込みました'); render.home(); }catch{ toast('読み込めませんでした'); } };
 
 render.home();
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
