@@ -1,5 +1,5 @@
 // ネットがあれば最新版、なければキャッシュ（オフラインでも開ける）
-const CACHE = 'sseuneun-v3';
+const CACHE = 'sseuneun-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
